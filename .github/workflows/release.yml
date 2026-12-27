@@ -9,7 +9,7 @@ on:
       GH_TOKEN:
         required: true
       NPM_REGISTRY_CREDENTIALS:
-        required: true
+        required: false
       INFRA_SERVICES_DOCKER:
         required: true
 jobs:
@@ -26,7 +26,8 @@ jobs:
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v0.4.0
         with:
-          credentials_json: '${{ secrets.NPM_REGISTRY_CREDENTIALS }}'
+          workload_identity_provider: projects/750780443167/locations/global/workloadIdentityPools/github-actions/providers/github-munditrade
+          service_account: gha-registry-reader@prj-mundi-infra-services.iam.gserviceaccount.com
       - name: Login to Artifact Registry
         run: yarn run artifactregistry-login
       - name: Install dependencies
@@ -49,6 +50,8 @@ jobs:
     if: needs.next-version.outputs.new-release-published == 'true'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
@@ -56,7 +59,8 @@ jobs:
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v0.4.0
         with:
-          credentials_json: '${{ secrets.NPM_REGISTRY_CREDENTIALS }}'
+          workload_identity_provider: projects/750780443167/locations/global/workloadIdentityPools/github-actions/providers/github-munditrade
+          service_account: gha-registry-reader@prj-mundi-infra-services.iam.gserviceaccount.com
       - name: Login to Artifact Registry
         run: yarn run artifactregistry-login
       - name: Install dependencies
@@ -106,11 +110,8 @@ jobs:
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v0.4.0
         with:
-          credentials_json: '${{ secrets.NPM_REGISTRY_CREDENTIALS }}'
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v0.4.0
-        with:
-          credentials_json: '${{ secrets.NPM_REGISTRY_CREDENTIALS }}'
+          workload_identity_provider: projects/750780443167/locations/global/workloadIdentityPools/github-actions/providers/github-munditrade
+          service_account: gha-registry-reader@prj-mundi-infra-services.iam.gserviceaccount.com
       - name: Login to Artifact Registry
         run: yarn run artifactregistry-login
       - run: yarn install --frozen-lockfile --ignore-scripts
