@@ -67,6 +67,11 @@ jobs:
         run: yarn install --frozen-lockfile
       - name: Build project and types
         run: yarn tsc && yarn build
+      # The build needs more disk than the runner has left after the install.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h /
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v1
       - name: Set up Docker Buildx
